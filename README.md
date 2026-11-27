@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/OKESTRO-AICloudRecovery/trace-knowledge-graph/actions/workflows/ci.yml/badge.svg)](https://github.com/OKESTRO-AICloudRecovery/trace-knowledge-graph/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)
+![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
 마이크로서비스 장애를 분석하는 AI 어시스턴트는 "어떤 서비스가 무엇을 부르는지"를 알아야 증상과 원인을 구분할 수 있습니다.
 이 패키지는 스팬의 부모/자식 관계로 호출 그래프를 복원하고, 간선마다 호출 수·오류 수·지연 통계를 누적합니다.

@@ -9,7 +9,7 @@ description = "Service dependency knowledge graph from distributed traces: topol
 readme = "README.md"
 license = { text = "Apache-2.0" }
 authors = [{ name = "OKESTRO Co., Ltd." }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = []
 keywords = ["aiops", "distributed-tracing", "knowledge-graph", "microservices", "llm"]
 classifiers = [
