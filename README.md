@@ -16,6 +16,7 @@
 |---|---|
 | `topology` | 스팬 → `ServiceGraph`(노드: 스팬 수·오류율·처리 시간, 간선: 호출 수·오류율·평균/표준편차 지연), JSON 저장·복원, 시간 창별 그래프 비교로 서비스 추가/제거·호출 관계 생성/단절·호출 비중·지연·오류율 이동 감지(`TopologyMonitor`) |
 | `dependency` | 직접/전이 의존 서비스 수와 의존도 지수, 절단점 기반 단일 장애점(SPOF)과 영향 범위, 원인 후보에서 호출자 방향으로 번지는 장애 전파 경로 점수, 병목 간선, 진입점 기준 임계 경로 |
+| `loaders` | OpenTelemetry Collector의 OTLP/JSON(16진수·base64 ID, JSON Lines), Jaeger UI·API 내보내기 JSON → `Span`. `load_spans_file`은 형식을 자동 판별 |
 | `graph_encoder` | 관심 서비스의 이웃·경로를 먼저, 나머지 호출 관계는 호출 수 순으로 토큰 예산 안에서 텍스트화. 토폴로지 변경·전파 경로도 같은 형식, 그래프 레코드(JSON) 내보내기 |
 
 ## 설치
@@ -45,6 +46,14 @@ print(encode_graph(g, focus="cart", budget=600))         # LLM 프롬프트에 �
 mon = TopologyMonitor()
 mon.update(spans, "w1")                                  # 첫 창은 기준
 change = mon.update(spans, "w2")                         # 이후 창마다 변경 이벤트 (변화 없으면 change.is_empty)
+```
+
+OpenTelemetry·Jaeger로 내보낸 트레이스 파일은 바로 읽을 수 있습니다.
+
+```python
+from trace_kg import ServiceGraph, load_spans_file
+
+g = ServiceGraph.from_spans(load_spans_file("otel-traces.json"))   # OTLP/JSON 또는 Jaeger JSON
 ```
 
 스팬 표(parquet)에서 바로 그래프를 만드는 예제: [`examples/from_parquet.py`](examples/from_parquet.py)
