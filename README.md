@@ -17,6 +17,7 @@
 | `topology` | 스팬 → `ServiceGraph`(노드: 스팬 수·오류율·처리 시간, 간선: 호출 수·오류율·평균/표준편차 지연), JSON 저장·복원, 시간 창별 그래프 비교로 서비스 추가/제거·호출 관계 생성/단절·호출 비중·지연·오류율 이동 감지(`TopologyMonitor`) |
 | `dependency` | 직접/전이 의존 서비스 수와 의존도 지수, 절단점 기반 단일 장애점(SPOF)과 영향 범위, 원인 후보에서 호출자 방향으로 번지는 장애 전파 경로 점수, 병목 간선, 진입점 기준 임계 경로 |
 | `loaders` | OpenTelemetry Collector의 OTLP/JSON(16진수·base64 ID, JSON Lines), Jaeger UI·API 내보내기 JSON → `Span`. `load_spans_file`은 형식을 자동 판별 |
+| `render` | 그래프를 Mermaid(GitHub·문서에 바로 표시)와 Graphviz DOT으로 내보내기. 호출 비중이 큰 간선은 굵게, 오류율이 높거나 전파 경로에 든 간선은 빨간색, 관심 서비스와 단일 장애점은 모양으로 구분 |
 | `graph_encoder` | 관심 서비스의 이웃·경로를 먼저, 나머지 호출 관계는 호출 수 순으로 토큰 예산 안에서 텍스트화. 토폴로지 변경·전파 경로도 같은 형식, 그래프 레코드(JSON) 내보내기 |
 
 ## 설치
@@ -64,6 +65,40 @@ python examples/from_parquet.py traces.parquet checkoutservice
 ```
 
 RCAEval RE2 Online Boutique 케이스 하나(스팬 39만 개)를 읽으면 서비스 7개, 호출 관계 9개 그래프가 만들어지며 약 6초 걸립니다.
+
+### 그래프 그림
+
+```python
+from trace_kg import propagation_paths, to_dot, to_mermaid
+
+print(to_mermaid(g, focus="checkoutservice", paths=propagation_paths(g, "checkoutservice")))
+open("graph.dot", "w").write(to_dot(g, focus="checkoutservice"))   # dot -Tsvg graph.dot -o graph.svg
+```
+
+RE2-OB `checkoutservice` 네트워크 지연 케이스를 그린 결과입니다. 관심 서비스는 둥근 모양, 단일 장애점은 육각형이며,
+전파 경로에 든 `frontendservice → checkoutservice` 구간(평균 1254.8ms)이 빨간색으로 표시됩니다.
+
+```mermaid
+flowchart LR
+  checkoutservice(["checkoutservice"])
+  currencyservice{{"currencyservice"}}
+  emailservice{{"emailservice"}}
+  frontendservice["frontendservice"]
+  paymentservice{{"paymentservice"}}
+  productcatalogservice{{"productcatalogservice"}}
+  recommendationservice["recommendationservice"]
+  frontendservice ==>|"87217회 · 0.0ms"| productcatalogservice
+  frontendservice -->|"53966회 · 0.5ms"| currencyservice
+  frontendservice -->|"13421회 · 3.9ms"| recommendationservice
+  recommendationservice ==>|"13421회 · 0.0ms"| productcatalogservice
+  checkoutservice -->|"2409회 · 0.6ms"| currencyservice
+  checkoutservice -->|"1697회 · 0.0ms"| productcatalogservice
+  frontendservice -->|"714회 · 1254.8ms"| checkoutservice
+  checkoutservice -->|"713회 · 0.2ms"| paymentservice
+  checkoutservice -->|"713회 · 0.3ms"| emailservice
+  style checkoutservice fill:#fff3cd,stroke:#b8860b
+  linkStyle 6 stroke:#d62728,stroke-width:2px
+```
 
 ## 테스트
 
